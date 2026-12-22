@@ -77,6 +77,13 @@
     transition: transform .15s, background .2s;
   }
   .btn-install:hover { transform: scale(1.05); background: #f40612; }
+  .btn-refresh {
+    background: transparent;
+    border: 1px solid #444;
+    font-size: 1.05rem;
+    padding: 6px 12px;
+  }
+  .btn-refresh:hover { background: rgba(255,255,255,.1); border-color: #666; }
 
   /* ===== Hero ===== */
   .hero {
@@ -454,6 +461,7 @@
     <li><a href="#favoritos">Favoritos</a></li>
   </ul>
   <div class="nav-right">
+    <button class="btn-install btn-refresh" id="btn-refresh" title="Atualizar site">⟳</button>
     <button class="btn-install" id="btn-install" hidden>⬇ Instalar App</button>
     <span class="kids-badge">SÓ PARA CRIANÇAS</span>
   </div>
@@ -1002,6 +1010,23 @@ if (!isStandalone) {
 } else {
   btnInstall.hidden = true;
 }
+
+// ---------- Botão atualizar: limpa cache do SW e recarrega ----------
+document.getElementById('btn-refresh').addEventListener('click', async () => {
+  const btn = document.getElementById('btn-refresh');
+  btn.textContent = '⏳';
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    }
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map(k => caches.delete(k)));
+    }
+  } catch (_) {}
+  location.reload();
+});
 
 // ---------- Service Worker (funciona offline depois de instalado) ----------
 if ('serviceWorker' in navigator) {
