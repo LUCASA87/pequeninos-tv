@@ -334,6 +334,46 @@
   .progress-wrap:hover .progress-fill::after { opacity: 1; }
   .time-label { font-size: .78rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 
+  /* ===== Menu de configurações ===== */
+  .player-controls { position: relative; }
+  .settings-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    right: 8px;
+    background: #222;
+    border: 1px solid #3a3a3a;
+    border-radius: 10px;
+    padding: 12px 16px;
+    min-width: 210px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.6);
+    display: none;
+    z-index: 20;
+  }
+  .settings-menu.open { display: block; }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: .88rem;
+    color: #eee;
+  }
+  .set-btn {
+    background: #333;
+    border: 1px solid #555;
+    color: #fff;
+    border-radius: 16px;
+    padding: 5px 14px;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .set-btn.on { background: #2e7d32; border-color: #2e7d32; }
+  .set-btn:hover { background: #444; }
+  .set-btn.on:hover { background: #388e3c; }
+  .set-hint { font-size: .72rem; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
   /* ===== Modo tela cheia (só vídeo + controles do site) ===== */
   .modal-box:fullscreen {
     width: 100vw;
@@ -454,7 +494,15 @@
       </div>
       <button class="ctl-btn" id="ctl-mute" title="Som">🔊</button>
       <button class="ctl-btn" id="ctl-fs" title="Tela cheia">⛶</button>
+      <button class="ctl-btn" id="ctl-settings" title="Configurações">⚙</button>
       <button class="ctl-btn" id="ctl-close" title="Fechar">✕ Fechar</button>
+      <div class="settings-menu" id="settings-menu">
+        <div class="set-row">
+          <span>Legendas do YouTube</span>
+          <button class="set-btn" id="toggle-cc">Desativadas</button>
+        </div>
+        <div class="set-hint">Nota: letras escritas dentro do desenho não podem ser removidas.</div>
+      </div>
         </div>
       </div>
     </div>
@@ -609,6 +657,7 @@ let pendingVideo = null;
 let progressTimer = null;
 let seeking = false;
 let currentVideo = null;
+let captionsOn = localStorage.getItem('kidsCC') === '1';
 
 // Carrega a API oficial do YouTube
 const tag = document.createElement('script');
@@ -644,7 +693,7 @@ function createPlayer(v) {
       iv_load_policy: 3,    // sem anotações
       disablekb: 1,         // teclado não controla o player do YouTube
       fs: 0,                // sem fullscreen do YouTube
-      cc_load_policy: 0,    // sem legendas
+      cc_load_policy: captionsOn ? 1 : 0, // legendas (configurável no menu ⚙)
       playsinline: 1,
       origin: location.origin === 'null' ? 'http://localhost' : location.origin,
     },
@@ -782,6 +831,44 @@ btnMute.addEventListener('click', () => {
 });
 
 btnClose.addEventListener('click', closeModal);
+
+// ---------- Menu de configurações ----------
+const btnSettings = document.getElementById('ctl-settings');
+const settingsMenu = document.getElementById('settings-menu');
+const toggleCC = document.getElementById('toggle-cc');
+
+function refreshCCToggle() {
+  toggleCC.textContent = captionsOn ? 'Ativadas' : 'Desativadas';
+  toggleCC.classList.toggle('on', captionsOn);
+}
+refreshCCToggle();
+
+btnSettings.addEventListener('click', e => {
+  e.stopPropagation();
+  settingsMenu.classList.toggle('open');
+});
+
+document.addEventListener('click', e => {
+  if (!settingsMenu.contains(e.target) && e.target !== btnSettings) {
+    settingsMenu.classList.remove('open');
+  }
+});
+
+toggleCC.addEventListener('click', () => {
+  captionsOn = !captionsOn;
+  localStorage.setItem('kidsCC', captionsOn ? '1' : '0');
+  refreshCCToggle();
+  // Reinicia o player com a nova configuração de legendas
+  if (ytPlayer && currentVideo) {
+    try { ytPlayer.destroy(); } catch (_) {}
+    ytPlayer = null;
+    const wrap = document.querySelector('.player-wrap');
+    if (!document.getElementById('yt-player')) {
+      wrap.insertAdjacentHTML('afterbegin', '<div id="yt-player"></div>');
+    }
+    createPlayer(currentVideo);
+  }
+});
 
 // ---------- Tela cheia própria ----------
 const modalBox = document.querySelector('.modal-box');
