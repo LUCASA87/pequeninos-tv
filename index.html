@@ -392,7 +392,14 @@
   .modal-box:fullscreen .modal-head { display: none; }
   .modal-box:fullscreen .desc { display: none; }
   .modal-box:fullscreen .panel-body { flex-direction: column; }
-  .modal-box:fullscreen .panel-right { flex: 1; min-height: 0; }
+  .modal-box:fullscreen .panel-right { flex: 1; min-height: 0; position: relative; }
+  .modal-box:fullscreen .player-controls {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    z-index: 15;
+    background: rgba(0,0,0,.55);
+    backdrop-filter: blur(4px);
+  }
   .modal-box:fullscreen .player-wrap {
     flex: 1;
     display: flex;
@@ -404,7 +411,6 @@
   .modal-box:fullscreen #yt-player { flex: 0 0 auto; }
   .modal-box:fullscreen .player-controls {
     padding: 14px 24px;
-    background: rgba(0,0,0,.85);
   }
 
   /* ===== Descrição do vídeo ===== */
