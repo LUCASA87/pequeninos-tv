@@ -395,8 +395,16 @@
   .modal-box:fullscreen .panel-right { flex: 1; min-height: 0; }
   .modal-box:fullscreen .player-wrap {
     flex: 1;
-    aspect-ratio: auto;
-    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+  .modal-box:fullscreen #yt-player {
+    width: min(100%, calc((100vh - 110px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: calc(100vh - 110px);
   }
   .modal-box:fullscreen .player-controls {
     padding: 14px 24px;
@@ -764,6 +772,10 @@ function playVideo(v) {
     <span class="desc-tag">Desenho Infantil</span>
     <span class="desc-tag">Música Infantil</span>
   `;
+  // Se abriu o player, registra estado no histórico (botão voltar fecha o player)
+  if (!modal.classList.contains('open')) {
+    try { history.pushState({ ptvPlayer: true }, ''); } catch (_) {}
+  }
   modal.classList.add('open');
   document.body.style.overflow = '';
   pokeControls();
@@ -895,7 +907,21 @@ toggleCC.addEventListener('click', () => {
 let okTimer = null;
 let okPresses = 0;
 
+// Botão "voltar" do navegador/controle fecha o player e volta à tela principal
+window.addEventListener('popstate', () => {
+  if (modal.classList.contains('open')) closeModal();
+});
+
 document.addEventListener('keydown', e => {
+  // Tecla voltar do Android TV / Escape / GoBack -> fecha o player
+  if (e.key === 'Escape' || e.key === 'GoBack' || e.keyCode === 4 || e.keyCode === 27) {
+    if (modal.classList.contains('open')) {
+      e.preventDefault();
+      closeModal();
+    }
+    return;
+  }
+
   if (!modal.classList.contains('open')) return;
 
   // Setas: volta/avança 10 segundos
@@ -969,15 +995,7 @@ playerControls.addEventListener('click', pokeControls);
 document.getElementById('modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 modal.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      closeModal();
-    }
-  }
-});
+// (o tratamento de ESC/voltar foi unificado no handler acima)
 
 // Barra de progresso: clique para avançar
 progressWrap.addEventListener('click', (e) => {
