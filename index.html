@@ -767,6 +767,10 @@ function playVideo(v) {
   modal.classList.add('open');
   document.body.style.overflow = '';
   pokeControls();
+  // Primeiro play já abre em tela cheia
+  if (modalBox.requestFullscreen && !document.fullscreenElement) {
+    modalBox.requestFullscreen().catch(() => {});
+  }
   if (apiReady) createPlayer(v);
   else pendingVideo = v;
 }
