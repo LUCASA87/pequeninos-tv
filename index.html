@@ -822,6 +822,15 @@ btnPlay.addEventListener('click', () => {
   } catch (_) {}
 });
 
+function togglePlayPause() {
+  if (!ytPlayer || !modal.classList.contains('open')) return;
+  try {
+    const state = ytPlayer.getPlayerState();
+    if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+  } catch (_) {}
+}
+
 btnMute.addEventListener('click', () => {
   if (!ytPlayer) return;
   try {
@@ -868,6 +877,38 @@ toggleCC.addEventListener('click', () => {
     }
     createPlayer(currentVideo);
   }
+});
+
+// ---------- Controle remoto / TV: OK simples = play/pause, OK duplo = tela cheia ----------
+let okTimer = null;
+let okPresses = 0;
+
+document.addEventListener('keydown', e => {
+  if (!modal.classList.contains('open')) return;
+
+  // Setas: volta/avança 10 segundos
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && ytPlayer && ytPlayer.getCurrentTime) {
+    e.preventDefault();
+    try {
+      const d = e.key === 'ArrowRight' ? 10 : -10;
+      ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + d), true);
+    } catch (_) {}
+    return;
+  }
+
+  const isOK = e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 179 || e.keyCode === 32;
+  if (!isOK) return;
+  if (e.target && (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT')) return;
+
+  e.preventDefault();
+  clearTimeout(okTimer);
+  okPresses++;
+
+  okTimer = setTimeout(() => {
+    if (okPresses === 1) togglePlayPause();
+    else if (okPresses >= 2) toggleFullscreen();
+    okPresses = 0;
+  }, 380);
 });
 
 // ---------- Tela cheia própria ----------
