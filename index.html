@@ -399,13 +399,9 @@
     align-items: center;
     justify-content: center;
     background: #000;
+    overflow: hidden;
   }
-  .modal-box:fullscreen #yt-player {
-    width: min(100%, calc((100vh - 110px) * 16 / 9));
-    aspect-ratio: 16 / 9;
-    height: auto;
-    max-height: calc(100vh - 110px);
-  }
+  .modal-box:fullscreen #yt-player { flex: 0 0 auto; }
   .modal-box:fullscreen .player-controls {
     padding: 14px 24px;
     background: rgba(0,0,0,.85);
@@ -966,10 +962,30 @@ btnFs.addEventListener('click', toggleFullscreen);
 // Clicar no vídeo (película) alterna para tela cheia
 document.querySelector('.yt-shield').addEventListener('click', toggleFullscreen);
 
+// Em tela cheia: vídeo preenche a tela toda (corta as bordas que sobram)
+function updateCover() {
+  const wrap = document.querySelector('.player-wrap');
+  const p = document.getElementById('yt-player');
+  if (!wrap || !p) return;
+  if (document.fullscreenElement) {
+    const r = wrap.getBoundingClientRect();
+    const a = 16 / 9;
+    let w = r.width, h = w / a;
+    if (h < r.height) { h = r.height; w = h * a; }
+    p.style.width = w + 'px';
+    p.style.height = h + 'px';
+  } else {
+    p.style.width = '';
+    p.style.height = '';
+  }
+}
+
 document.addEventListener('fullscreenchange', () => {
   btnFs.textContent = document.fullscreenElement ? '🗗' : '⛶';
   btnFs.title = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+  updateCover();
 });
+window.addEventListener('resize', updateCover);
 
 // ---------- Controles somem após 5s de inatividade ----------
 const playerControls = document.querySelector('.player-controls');
