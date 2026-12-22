@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pequeninos TV — Vídeos para Crianças</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e50914">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PequeninosTV">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #141414;
+    --card: #1f1f1f;
+    --red: #e50914;
+    --text: #ffffff;
+    --muted: #b3b3b3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== Nav ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 14px 4%;
+    background: linear-gradient(to bottom, rgba(0,0,0,.8), transparent);
+    transition: background .3s;
+  }
+  nav.solid { background: var(--bg); }
+  .logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--red);
+    letter-spacing: -1px;
+    text-decoration: none;
+  }
+  .logo span { color: #ffd700; }
+  .nav-links { display: flex; gap: 18px; list-style: none; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .9rem;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-right { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .kids-badge {
+    background: #2e7d32;
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .btn-install {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .15s, background .2s;
+  }
+  .btn-install:hover { transform: scale(1.05); background: #f40612; }
+
+  /* ===== Hero ===== */
+  .hero {
+    position: relative;
+    height: 70vh;
+    min-height: 420px;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 4% 60px;
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(229,9,20,.35), transparent 55%),
+      radial-gradient(ellipse at 20% 80%, rgba(255,215,0,.15), transparent 50%),
+      linear-gradient(180deg, #1a1a2e 0%, #141414 100%);
+  }
+  .hero::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 40%, var(--bg) 100%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 640px; }
+  .hero-tag {
+    color: #ffd700;
+    font-weight: 700;
+    letter-spacing: 3px;
+    font-size: .85rem;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 14px;
+    text-shadow: 0 4px 20px rgba(0,0,0,.6);
+  }
+  .hero h1 em { font-style: normal; color: var(--red); }
+  .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 22px; }
+  .hero-btns { display: flex; gap: 14px; }
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: transform .15s, background .2s;
+  }
+  .btn:hover { transform: scale(1.04); }
+  .btn-play { background: #fff; color: #000; }
+  .btn-info { background: rgba(109,109,110,.7); color: #fff; }
+
+  /* ===== Rows ===== */
+  .rows { position: relative; z-index: 2; margin-top: -40px; padding-bottom: 60px; }
+  .row { margin-bottom: 8px; }
+  .row-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    padding: 12px 4% 10px;
+    color: #e5e5e5;
+  }
+  .row-track {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 4px 4% 14px;
+    scroll-behavior: smooth;
+  }
+  .row-track::-webkit-scrollbar { height: 0; }
+  .row-track:hover::-webkit-scrollbar { height: 8px; }
+
+  /* ===== Card ===== */
+  .card {
+    flex: 0 0 auto;
+    width: 240px;
+    cursor: pointer;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--card);
+    transition: transform .25s, box-shadow .25s;
+    position: relative;
+  }
+  .card:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 30px rgba(0,0,0,.7);
+    z-index: 5;
+  }
+  .card-img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+    background: #000;
+  }
+  .card-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.35);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .card:hover .card-play { opacity: 1; }
+  .card-play-icon {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,.6);
+  }
+  .card-info { padding: 10px 12px 12px; }
+  .card-title {
+    font-size: .9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-meta { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+  .card-channel { font-size: .75rem; color: #7fb3d5; margin-top: 2px; }
+
+  /* ===== Painel lateral (mini player) ===== */
+  .modal {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(780px, 100%);
+    z-index: 200;
+    display: none;
+  }
+  .modal.open { display: block; }
+  .modal-box {
+    height: 100%;
+    background: #141414;
+    border-left: 1px solid #2a2a2a;
+    box-shadow: -14px 0 50px rgba(0,0,0,.7);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .panel-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #000;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #1a1a1a;
+  }
+  .modal-head h3 { font-size: 1rem; font-weight: 600; }
+  .modal-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.6rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--red); }
+  .player-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: #000;
+  }
+  #yt-player, #yt-player iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Película transparente sobre TODO o vídeo: bloqueia qualquer clique do YouTube */
+  .yt-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: transparent;
+    cursor: default;
+  }
+
+  /* ===== Controles próprios (sem interface do YouTube) ===== */
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    background: #1a1a1a;
+  }
+  .ctl-btn {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: color .15s, background .15s;
+  }
+  .ctl-btn:hover { color: var(--red); background: rgba(255,255,255,.08); }
+  .progress-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: #333;
+    border-radius: 3px;
+    position: relative;
+    overflow: visible;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--red);
+    border-radius: 3px;
+    transition: width .2s linear;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -7px; top: 50%;
+    transform: translateY(-50%);
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.6);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .progress-wrap:hover .progress-fill::after { opacity: 1; }
+  .time-label { font-size: .78rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* ===== Modo tela cheia (só vídeo + controles do site) ===== */
+  .modal-box:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+  }
+  .modal-box:fullscreen .modal-head { display: none; }
+  .modal-box:fullscreen .desc { display: none; }
+  .modal-box:fullscreen .panel-body { flex-direction: column; }
+  .modal-box:fullscreen .panel-right { flex: 1; min-height: 0; }
+  .modal-box:fullscreen .player-wrap {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+  .modal-box:fullscreen .player-controls {
+    padding: 14px 24px;
+    background: rgba(0,0,0,.85);
+  }
+
+  /* ===== Descrição do vídeo ===== */
+  .desc {
+    flex: 0 0 300px;
+    overflow-y: auto;
+    padding: 16px 18px;
+    font-size: .88rem;
+    color: #d6d6d6;
+    line-height: 1.55;
+    border-right: 1px solid #2a2a2a;
+  }
+  .desc h4 {
+    font-size: .95rem;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .desc .desc-meta { color: var(--muted); font-size: .8rem; margin-bottom: 10px; }
+  .desc p { margin-bottom: 10px; }
+  .desc .desc-tag {
+    display: inline-block;
+    background: #2a2a2a;
+    color: #7fb3d5;
+    font-size: .75rem;
+    padding: 3px 10px;
+    border-radius: 12px;
+    margin: 2px 4px 2px 0;
+  }
+
+  /* ===== Footer ===== */
+  footer {
+    padding: 30px 4%;
+    color: var(--muted);
+    font-size: .8rem;
+    border-top: 1px solid #222;
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .card { width: 180px; }
+    .nav-links { display: none; }
+    .hero { height: 55vh; }
+    .modal { width: 100%; }
+    .panel-body { flex-direction: column; }
+    .desc { flex: 0 0 130px; border-right: none; border-bottom: 1px solid #2a2a2a; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a class="logo" href="#">Pequeninos<span>TV</span></a>
+  <ul class="nav-links">
+    <li><a href="#bento">Bento e Totó</a></li>
+    <li><a href="#palavrinhas">3 Palavrinhas</a></li>
+    <li><a href="#ovelhinha">Bate o Pé, Ovelhinha!</a></li>
+    <li><a href="#babalu">Mundo Babalu</a></li>
+    <li><a href="#favoritos">Favoritos</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-install" id="btn-install" hidden>⬇ Instalar App</button>
+    <span class="kids-badge">SÓ PARA CRIANÇAS</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Novidade toda semana</div>
+    <h1>Desenhos e <em>músicas</em> que as crianças amam</h1>
+    <p>Bento e Totó, 3 Palavrinhas, Ovelhinha e muito mais — assista grátis, direto do YouTube.</p>
+    <div class="hero-btns">
+      <button class="btn btn-play" onclick="playVideo(VIDEOS[0])">▶ Assistir agora</button>
+      <a class="btn btn-info" href="#bento">Explorar fileiras</a>
+    </div>
+  </div>
+</header>
+
+<main class="rows" id="rows"></main>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button class="modal-close" id="modal-close" aria-label="Fechar">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="desc" id="video-desc"></div>
+      <div class="panel-right">
+        <div class="player-wrap">
+          <div id="yt-player"></div>
+          <div class="yt-shield"></div>
+        </div>
+        <div class="player-controls">
+      <button class="ctl-btn" id="ctl-play" title="Play/Pause">▶</button>
+      <div class="progress-wrap" id="progress-wrap" title="Arrastar para avançar">
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <span class="time-label" id="time-label">0:00 / 0:00</span>
+      </div>
+      <button class="ctl-btn" id="ctl-mute" title="Som">🔊</button>
+      <button class="ctl-btn" id="ctl-fs" title="Tela cheia">⛶</button>
+      <button class="ctl-btn" id="ctl-close" title="Fechar">✕ Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  PequeninosTV — vídeos de terceiros hospedados no YouTube. Todos os direitos reservados aos seus respectivos canais.
+</footer>
+
+<script>
+// ============================================================
+// ADICIONE MAIS VÍDEOS AQUI — basta colar o ID do YouTube
+// (o código entre "watch?v=" e "&" na URL do vídeo)
+// ============================================================
+const VIDEOS = [
+  // ---------- BENTO E TOTÓ (catálogo completo do canal oficial) ----------
+  { id: 'sRR03mj9oho', title: 'Eu tô de Férias', row: 'bento', channel: 'Bento e Totó', year: '2026', dur: '4:04' },
+  { id: 'DTofkuwUidk', title: 'Anda pra Frente, Anda pra Trás', row: 'bento', channel: 'Bento e Totó', year: '2025', dur: '2:11' },
+  { id: 'VpH7f6BumA0', title: 'Aprendendo as Cores — Trenzinhos Coloridos', row: 'bento', channel: 'Bento e Totó', year: '2025', dur: '7:23' },
+  { id: 'u8WJM6zp-rw', title: 'Dança a Minha Dança', row: 'bento', channel: 'Bento e Totó', year: '2024', dur: '2:28' },
+  { id: '36FTV5vvfsI', title: 'Minha Família', row: 'bento', channel: 'Bento e Totó', year: '2023', dur: '2:22' },
+  { id: 'tyerFps5ma8', title: 'Bola Bolinha', row: 'bento', channel: 'Bento e Totó', year: '2023', dur: '2:43' },
+  { id: 'WpGNVTTTlts', title: 'Coletânea: 9 Clipes com Bichinhos', row: 'bento', channel: 'Bento e Totó', year: '2022', dur: '21:55' },
+  { id: 'HapYk1mbpHA', title: 'Aprendendo o Alfabeto', row: 'bento', channel: 'Bento e Totó', year: '2022', dur: '2:32' },
+  { id: 'sO0HTmrNV9k', title: 'Funk do Patinho', row: 'bento', channel: 'Bento e Totó', year: '2022', dur: '2:03' },
+  { id: 'YjP0Ez5dRHM', title: 'Misturando os Bichos', row: 'bento', channel: 'Bento e Totó', year: '2021', dur: '3:06' },
+  { id: 'ZbUEimvvkUM', title: 'Coletânea: 7 Clipes Educativos', row: 'bento', channel: 'Bento e Totó', year: '2021', dur: '17:35' },
+  { id: 'u2GyEgl43KU', title: 'Mascotes Amigos', row: 'bento', channel: 'Bento e Totó', year: '2020', dur: '2:15' },
+  { id: 'UUaLm1Xorlk', title: 'Instrumentos Musicais', row: 'bento', channel: 'Bento e Totó', year: '2020', dur: '3:23' },
+  { id: 'p-_9yyQZvLo', title: 'Coletânea: Os 10 Clipes Mais Assistidos', row: 'bento', channel: 'Bento e Totó', year: '2020', dur: '23:24' },
+  { id: 'o2AHJk8uhg8', title: 'Troca a Letra', row: 'bento', channel: 'Bento e Totó', year: '2020', dur: '3:18' },
+  { id: 'WJTfxF-vDVw', title: 'Parabéns do Bento', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '2:43' },
+  { id: 'tByeQY7l_BY', title: 'Vamos Colorir com o Patinho Colorido', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '7:12' },
+  { id: 'cHxCgdu2EKQ', title: 'Cadê as Vogais?', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '2:59' },
+  { id: 'FQsVNBH13FA', title: 'Aprendendo as Cores com Bolas de Futebol', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '10:34' },
+  { id: 'lgz6wAzgeQA', title: 'Arraiá do Bento', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '2:12' },
+  { id: 'BqixvsX5EEA', title: 'Trenzinho', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '3:18' },
+  { id: 'J3QwZNMVNVI', title: 'Carnaval', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '2:05' },
+  { id: 'iJ7UinSD0XA', title: 'Viva a Vida Verde', row: 'bento', channel: 'Bento e Totó', year: '2019', dur: '3:13' },
+  { id: 'fye_37hsLd8', title: 'Chegou o Natal', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '1:52' },
+  { id: '6upE2O4QINY', title: 'Água', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '1:58' },
+  { id: 'ddKmgEEKGDE', title: 'Estações do Ano', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:12' },
+  { id: '9rKxo-x_-2U', title: 'Números na Ilha', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '3:09' },
+  { id: 'CKy3HMxagkE', title: 'Brincando com as Cores', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '1:41' },
+  { id: 'xTCnT4FV5yE', title: 'O Circo', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:08' },
+  { id: 'y3dwnyCdDII', title: 'Festa na Floresta', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:04' },
+  { id: 'udA4ftJsk70', title: 'Fundo do Mar', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:30' },
+  { id: 'ZL9pTiY1RPg', title: 'O Patinho Colorido', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:42' },
+  { id: 'Bw3iCP189vc', title: 'Deu a Louca na Fazenda', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:29' },
+  { id: 'z4M1380R_hw', title: 'Joga Bola', row: 'bento', channel: 'Bento e Totó', year: '2018', dur: '2:33' },
+  { id: 'fMM1jcxeDS4', title: 'Voa, Abelhinha', row: 'bento', channel: 'Bento e Totó', year: '2017', dur: '2:21' },
+  { id: 'B18Bt_rZwh0', title: 'Bate-Papo', row: 'bento', channel: 'Bento e Totó', year: '2017', dur: '2:50' },
+  { id: 'MRbDqDzt-C0', title: 'Sai Mosquito!', row: 'bento', channel: 'Bento e Totó', year: '2016', dur: '2:07' },
+  { id: '7AuJ6hY9vNA', title: 'Suco de Frutas', row: 'bento', channel: 'Bento e Totó', year: '2016', dur: '1:56' },
+  { id: 'WvsAqYz2jO4', title: 'Zebra Preta e Zebra Branca', row: 'bento', channel: 'Bento e Totó', year: '2016', dur: '2:31' },
+
+  // ---------- 3 PALAVRINHAS ----------
+  { id: 'qZM4klExes0', title: 'Rei Davi (Remake Volume 4)', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2024' },
+  { id: 'QoOCoT8Zj6M', title: 'Volume 12 Completo', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: '3TaiRlXCj_0', title: 'Poderoso É O Nosso Deus', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'XUhxPlWUi_Q', title: 'TV 3 Palavrinhas — 24h de Natal', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'uDkoq3uVWLs', title: 'Firme Nas Promessas', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'Hc2fPLrjhFg', title: 'Alegria do Natal — Álbum Completo', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'KkC4Vtm7S4M', title: 'Cantai Que O Salvador Chegou', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'erZ8fdRwCNc', title: 'Cantai Que O Salvador Chegou (LIBRAS)', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'hhWpqiEk3X8', title: 'Estátua de Sal (Ao Vivo)', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'Jn3mR9-UXTk', title: 'Senhor Disse a Noé — Arca de Noé', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'ELJ_YKwmqpU', title: 'Cantarei Para Sempre, Meu Senhor', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'lDG4qCuzltc', title: 'Dia Feliz', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'TRv4-vu6UYc', title: 'O Mundo Que Queremos', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: '_QQkNHNJ2U4', title: 'Cristo Me Resgatou!', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'AVoFNNKoJuA', title: 'Alô', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2013', dur: '2:36' },
+  { id: 'by57a60VfqA', title: '3 Palavrinhas — Volume 1', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2013' },
+  { id: 'GcHhpkkYdf0', title: 'Coletânea Dia das Crianças 2024', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2024' },
+  { id: '6vMHZFUU-tc', title: 'Coletânea Todo Dia é Dia das Crianças', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2023' },
+  { id: 'VxDHdyhqN_k', title: 'Ao Vivo — Show 3P é 10', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2024' },
+  { id: 'EwDJyJck7DQ', title: 'Maratona de Louvor e Desenho Animado', row: 'palavrinhas', channel: '3 Palavrinhas', year: '2024' },
+
+  // ---------- BATE O PÉ, OVELHINHA! (Turminha da Naty / Brilhante) ----------
+  { id: 'eEpYu2ALTQM', title: 'Ovelhinha (part. Cristina Mel)', row: 'ovelhinha', channel: 'Turminha da Naty', year: '2018' },
+  { id: '9FLUJbeNWHw', title: 'Ovelhinha (Oficial)', row: 'ovelhinha', channel: 'Turminha da Naty', year: '2019' },
+  { id: 'ON32ZeKWauc', title: 'Ovelhinha — Karaokê', row: 'ovelhinha', channel: 'Turminha da Naty', year: '2019' },
+  { id: 'e_UbhOR_xqM', title: 'Soldadinho', row: 'ovelhinha', channel: 'Turminha da Naty', year: '2020' },
+  { id: 'GrWFnvwzx_g', title: 'Ovelhão', row: 'ovelhinha', channel: 'Turminha da Naty', year: '2020' },
+  { id: 'v_fC0C_ppnE', title: 'Biquinho', row: 'ovelhinha', channel: 'Turminha da Naty', year: '2021' },
+  { id: '16FXNf7DyJY', title: 'Formiguinha Lilo — A Feliz', row: 'ovelhinha', channel: 'Brilhante Produções', year: '2020' },
+  { id: 'u85foOgXO9A', title: 'Live: Turminha da Cristina Mel — Maratona', row: 'ovelhinha', channel: 'Cristina Mel', year: '2020', dur: '4h25' },
+
+  // ---------- MUNDO BABALU ----------
+  { id: 'ZTG4xBUYPsI', title: 'Mais de Deus', row: 'babalu', channel: 'Mundo Babalu', year: '2026' },
+  { id: 'SXH5WwNy1_E', title: 'Chic Chic', row: 'babalu', channel: 'Mundo Babalu', year: '2026' },
+  { id: 'eqPOWhD_z1k', title: 'Ploc Ploc', row: 'babalu', channel: 'Mundo Babalu', year: '2026' },
+  { id: 'zMoFpNJW8k0', title: 'Planeta Azul', row: 'babalu', channel: 'Mundo Babalu', year: '2026' },
+  { id: '6SweQ3bn140', title: 'Bom Dia', row: 'babalu', channel: 'Mundo Babalu', year: '2026' },
+  { id: '-D5VqOjk-_0', title: 'Pula Pula', row: 'babalu', channel: 'Mundo Babalu', year: '2026' },
+
+  // ---------- FAVORITOS (mistura dos maiores sucessos) ----------
+  { id: 'sO0HTmrNV9k', title: 'Funk do Patinho', row: 'favoritos', channel: 'Bento e Totó', year: '2022', dur: '2:03' },
+  { id: 'ZL9pTiY1RPg', title: 'O Patinho Colorido', row: 'favoritos', channel: 'Bento e Totó', year: '2018', dur: '2:42' },
+  { id: 'qZM4klExes0', title: 'Rei Davi', row: 'favoritos', channel: '3 Palavrinhas', year: '2024' },
+  { id: 'Hc2fPLrjhFg', title: 'Alegria do Natal — Álbum Completo', row: 'favoritos', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'eEpYu2ALTQM', title: 'Ovelhinha', row: 'favoritos', channel: 'Turminha da Naty', year: '2018' },
+  { id: 'BqixvsX5EEA', title: 'Trenzinho', row: 'favoritos', channel: 'Bento e Totó', year: '2019', dur: '3:18' },
+  { id: 'QoOCoT8Zj6M', title: 'Volume 12 Completo', row: 'favoritos', channel: '3 Palavrinhas', year: '2026' },
+  { id: 'iJ7UinSD0XA', title: 'Viva a Vida Verde', row: 'favoritos', channel: 'Bento e Totó', year: '2019', dur: '3:13' },
+];
+
+const ROWS = [
+  { id: 'bento', title: '🐣 Bento e Totó', emoji: '🐣' },
+  { id: 'palavrinhas', title: '⭐ 3 Palavrinhas', emoji: '⭐' },
+  { id: 'ovelhinha', title: '🐑 Bate o Pé, Ovelhinha!', emoji: '🐑' },
+  { id: 'babalu', title: '🌍 Mundo Babalu', emoji: '🌍' },
+  { id: 'favoritos', title: '❤️ Favoritos da Turma', emoji: '❤️' },
+];
+
+// ---------- Render ----------
+const rowsEl = document.getElementById('rows');
+for (const row of ROWS) {
+  const items = VIDEOS.filter(v => v.row === row.id);
+  if (!items.length) continue;
+
+  const section = document.createElement('section');
+  section.className = 'row';
+  section.id = row.id;
+  section.innerHTML = `
+    <h2 class="row-title">${row.title}</h2>
+    <div class="row-track">
+      ${items.map((v, i) => `
+        <div class="card" onclick="playVideo(VIDEOS[${VIDEOS.indexOf(v)}])">
+          <img class="card-img"
+               src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg"
+               onerror="this.src='https://i.ytimg.com/vi/${v.id}/mqdefault.jpg'"
+               alt="${v.title}">
+          <div class="card-play"><div class="card-play-icon">▶</div></div>
+          <div class="card-info">
+            <div class="card-title">${v.title}</div>
+            <div class="card-meta">${v.channel}${v.year ? ' • ' + v.year : ''}${v.dur ? ' • ' + v.dur : ''}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  rowsEl.appendChild(section);
+}
+
+// ---------- Player próprio (API do YouTube, sem interface do YouTube) ----------
+const modal = document.getElementById('modal');
+const modalTitle = document.getElementById('modal-title');
+
+let ytPlayer = null;
+let apiReady = false;
+let pendingVideo = null;
+let progressTimer = null;
+let seeking = false;
+let currentVideo = null;
+
+// Carrega a API oficial do YouTube
+const tag = document.createElement('script');
+tag.src = 'https://www.youtube.com/iframe_api';
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function () {
+  apiReady = true;
+  if (pendingVideo) {
+    createPlayer(pendingVideo);
+    pendingVideo = null;
+  }
+};
+
+function createPlayer(v) {
+  currentVideo = v;
+  modalTitle.textContent = v.title + ' — ' + v.channel;
+
+  if (ytPlayer) {
+    ytPlayer.loadVideoById(v.id);
+    updatePlayIcon(true);
+    startProgress();
+    return;
+  }
+
+  ytPlayer = new YT.Player('yt-player', {
+    videoId: v.id,
+    playerVars: {
+      autoplay: 1,
+      controls: 0,          // esconde TODOS os controles do YouTube
+      rel: 0,               // sem vídeos relacionados
+      modestbranding: 1,    // mínima marcação
+      iv_load_policy: 3,    // sem anotações
+      disablekb: 1,         // teclado não controla o player do YouTube
+      fs: 0,                // sem fullscreen do YouTube
+      cc_load_policy: 0,    // sem legendas
+      playsinline: 1,
+      origin: location.origin === 'null' ? 'http://localhost' : location.origin,
+    },
+    events: {
+      onReady: () => { startProgress(); updatePlayIcon(true); },
+      onStateChange: onPlayerState,
+    },
+  });
+}
+
+function onPlayerState(e) {
+  // YT.PlayerState: -1 não iniciado, 0 encerrado, 1 tocando, 2 pausado, 3 buffer, 5 cued
+  if (e.data === YT.PlayerState.PLAYING) updatePlayIcon(true);
+  if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) updatePlayIcon(false);
+  if (e.data === YT.PlayerState.ENDED) playNextVideo();
+}
+
+// ---------- Reprodução em sequência ----------
+function playNextVideo() {
+  if (!currentVideo) return;
+  const rowItems = VIDEOS.filter(v => v.row === currentVideo.row);
+  const idx = rowItems.indexOf(currentVideo);
+  let next = rowItems[idx + 1];
+
+  // Se era o último da fileira, pula para a primeira da próxima fileira
+  if (!next) {
+    const rowIds = ROWS.map(r => r.id);
+    const curRowIdx = rowIds.indexOf(currentVideo.row);
+    for (let i = curRowIdx + 1; i < rowIds.length; i++) {
+      const first = VIDEOS.find(v => v.row === rowIds[i]);
+      if (first) { next = first; break; }
+    }
+  }
+  // Se era o último de todas, recomeça do primeiro
+  if (!next) next = VIDEOS[0];
+
+  currentVideo = next;
+  modalTitle.textContent = next.title + ' — ' + next.channel;
+  try {
+    ytPlayer.loadVideoById(next.id);
+    updatePlayIcon(true);
+    updateProgressUI(0, 0);
+    startProgress();
+  } catch (_) {}
+}
+
+function playVideo(v) {
+  document.getElementById('video-desc').innerHTML = `
+    <div class="desc-meta">${v.channel}${v.year ? ' • ' + v.year : ''}${v.dur ? ' • ' + v.dur : ''}</div>
+    <p>Clipe oficial de <strong>${v.title}</strong>, disponível no YouTube.</p>
+    <p>Assista com a família! Quando o vídeo terminar, o próximo da fileira toca automaticamente. Toque no vídeo para ver em tela cheia.</p>
+    <span class="desc-tag">${v.channel}</span>
+    <span class="desc-tag">Desenho Infantil</span>
+    <span class="desc-tag">Música Infantil</span>
+  `;
+  modal.classList.add('open');
+  document.body.style.overflow = '';
+  if (apiReady) createPlayer(v);
+  else pendingVideo = v;
+}
+
+function closeModal() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  stopProgress();
+  if (ytPlayer && ytPlayer.pauseVideo) {
+    try { ytPlayer.pauseVideo(); } catch (_) {}
+  }
+}
+
+// ---------- Controles próprios ----------
+const btnPlay = document.getElementById('ctl-play');
+const btnMute = document.getElementById('ctl-mute');
+const btnClose = document.getElementById('ctl-close');
+const progressWrap = document.getElementById('progress-wrap');
+const progressFill = document.getElementById('progress-fill');
+const timeLabel = document.getElementById('time-label');
+
+function fmt(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  const mm = h ? String(m).padStart(2, '0') : String(m);
+  return (h ? h + ':' : '') + mm + ':' + String(sec).padStart(2, '0');
+}
+
+function updatePlayIcon(playing) {
+  btnPlay.textContent = playing ? '⏸' : '▶';
+}
+
+function updateProgressUI(cur, dur) {
+  if (!dur) return;
+  progressFill.style.width = Math.min(100, (cur / dur) * 100) + '%';
+  timeLabel.textContent = fmt(cur) + ' / ' + fmt(dur);
+}
+
+function startProgress() {
+  stopProgress();
+  progressTimer = setInterval(() => {
+    if (!ytPlayer || !ytPlayer.getCurrentTime || seeking) return;
+    try {
+      updateProgressUI(ytPlayer.getCurrentTime(), ytPlayer.getDuration());
+    } catch (_) {}
+  }, 500);
+}
+
+function stopProgress() { clearInterval(progressTimer); progressTimer = null; }
+
+btnPlay.addEventListener('click', () => {
+  if (!ytPlayer) return;
+  try {
+    const state = ytPlayer.getPlayerState();
+    if (state === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+  } catch (_) {}
+});
+
+btnMute.addEventListener('click', () => {
+  if (!ytPlayer) return;
+  try {
+    if (ytPlayer.isMuted()) { ytPlayer.unMute(); btnMute.textContent = '🔊'; }
+    else { ytPlayer.mute(); btnMute.textContent = '🔇'; }
+  } catch (_) {}
+});
+
+btnClose.addEventListener('click', closeModal);
+
+// ---------- Tela cheia própria ----------
+const modalBox = document.querySelector('.modal-box');
+const btnFs = document.getElementById('ctl-fs');
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else if (modalBox.requestFullscreen) {
+    modalBox.requestFullscreen();
+  }
+}
+
+btnFs.addEventListener('click', toggleFullscreen);
+
+// Clicar no vídeo (película) alterna para tela cheia
+document.querySelector('.yt-shield').addEventListener('click', toggleFullscreen);
+
+document.addEventListener('fullscreenchange', () => {
+  btnFs.textContent = document.fullscreenElement ? '🗗' : '⛶';
+  btnFs.title = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
+});
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+modal.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      closeModal();
+    }
+  }
+});
+
+// Barra de progresso: clique para avançar
+progressWrap.addEventListener('click', (e) => {
+  if (!ytPlayer || !ytPlayer.getDuration) return;
+  const rect = progressWrap.getBoundingClientRect();
+  const pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  try {
+    ytPlayer.seekTo(pct * ytPlayer.getDuration(), true);
+    updateProgressUI(pct * ytPlayer.getDuration(), ytPlayer.getDuration());
+  } catch (_) {}
+});
+
+// ---------- Instalação do app (só aparece se NÃO estiver instalado) ----------
+const btnInstall = document.getElementById('btn-install');
+let deferredPrompt = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+if (!isStandalone) {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    btnInstall.hidden = false;
+  });
+
+  btnInstall.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') btnInstall.hidden = true;
+    deferredPrompt = null;
+  });
+
+  window.addEventListener('appinstalled', () => { btnInstall.hidden = true; });
+} else {
+  btnInstall.hidden = true;
+}
+
+// ---------- Service Worker (funciona offline depois de instalado) ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+// ---------- Nav scroll ----------
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('solid', window.scrollY > 40);
+});
+</script>
+</body>
+</html>
