@@ -1,4 +1,4 @@
-const CACHE = 'pequeninos-tv-v6';
+const CACHE = 'pequeninos-tv-v7';
 const ASSETS = [
   './',
   './index.html',
