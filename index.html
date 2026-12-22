@@ -277,7 +277,15 @@
     gap: 14px;
     padding: 10px 16px;
     background: #1a1a1a;
+    transition: opacity .35s, transform .35s;
   }
+  .player-controls.controls-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+  }
+  .modal-box.idle .player-wrap { cursor: none; }
+  .modal-box.idle .yt-shield { cursor: none; }
   .ctl-btn {
     background: none;
     border: none;
@@ -641,7 +649,14 @@ function createPlayer(v) {
       origin: location.origin === 'null' ? 'http://localhost' : location.origin,
     },
     events: {
-      onReady: () => { startProgress(); updatePlayIcon(true); },
+      onReady: () => {
+        // Garante que legendas do YouTube fiquem desligadas
+        ['captions', 'cc', 'closedCaptions'].forEach(m => {
+          try { ytPlayer.unloadModule(m); } catch (_) {}
+        });
+        startProgress();
+        updatePlayIcon(true);
+      },
       onStateChange: onPlayerState,
     },
   });
@@ -694,6 +709,7 @@ function playVideo(v) {
   `;
   modal.classList.add('open');
   document.body.style.overflow = '';
+  pokeControls();
   if (apiReady) createPlayer(v);
   else pendingVideo = v;
 }
@@ -701,6 +717,9 @@ function playVideo(v) {
 function closeModal() {
   if (document.fullscreenElement) document.exitFullscreen();
   modal.classList.remove('open');
+  playerControls.classList.remove('controls-hidden');
+  modalBox.classList.remove('idle');
+  clearTimeout(controlsTimer);
   document.body.style.overflow = '';
   stopProgress();
   if (ytPlayer && ytPlayer.pauseVideo) {
@@ -785,6 +804,27 @@ document.addEventListener('fullscreenchange', () => {
   btnFs.textContent = document.fullscreenElement ? '🗗' : '⛶';
   btnFs.title = document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
 });
+
+// ---------- Controles somem após 5s de inatividade ----------
+const playerControls = document.querySelector('.player-controls');
+let controlsTimer = null;
+
+function pokeControls() {
+  playerControls.classList.remove('controls-hidden');
+  modalBox.classList.remove('idle');
+  clearTimeout(controlsTimer);
+  controlsTimer = setTimeout(() => {
+    if (modal.classList.contains('open')) {
+      playerControls.classList.add('controls-hidden');
+      modalBox.classList.add('idle');
+    }
+  }, 5000);
+}
+
+modal.addEventListener('mousemove', pokeControls);
+modal.addEventListener('touchstart', pokeControls);
+modal.addEventListener('touchmove', pokeControls);
+playerControls.addEventListener('click', pokeControls);
 
 document.getElementById('modal-close').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
